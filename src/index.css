@@ -284,7 +284,7 @@ a {
 
 .hero-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(280px, 420px);
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 340px);
   gap: 64px;
   align-items: center;
 }
@@ -323,36 +323,25 @@ a {
 .contact-actions { justify-content: center; }
 
 .hero-portrait {
-  position: relative;
   width: 100%;
-  max-width: 420px;
+  max-width: 320px;
   justify-self: end;
   margin: 0;
-  padding: 0 14px 14px 0;
+  padding: 7px;
+  overflow: hidden;
+  border: 1.5px solid color-mix(in srgb, var(--coral) 72%, transparent);
+  border-radius: 22px;
 }
 
 .hero-portrait img {
-  position: relative;
-  z-index: 1;
   display: block;
   width: 100%;
   height: auto;
-  border-radius: 18px;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  object-position: center top;
+  border-radius: 15px;
   background: var(--burgundy);
-  box-shadow: 0 24px 50px rgba(0, 0, 0, 0.35);
-}
-
-.hero-portrait::after {
-  content: "";
-  position: absolute;
-  z-index: 0;
-  top: 16px;
-  left: 16px;
-  right: 0;
-  bottom: 0;
-  border: 1.5px solid var(--coral);
-  border-radius: 18px;
-  pointer-events: none;
 }
 
 .grid-2 {
@@ -504,6 +493,8 @@ a.card:hover .card-cta { color: var(--coral); }
   color: var(--text);
   font-weight: 500;
 }
+
+.timeline-more { margin-top: 12px; }
 
 .role-stack {
   display: flex;
@@ -874,7 +865,7 @@ a.card:hover .card-cta { color: var(--coral); }
   .hero-portrait {
     order: -1;
     justify-self: center;
-    max-width: min(100%, 360px);
+    max-width: 320px;
   }
 
   .section { padding: 64px 0; }
@@ -882,6 +873,10 @@ a.card:hover .card-cta { color: var(--coral); }
   .section-hero { padding: calc(var(--header-height) + 28px) 0 48px; }
 
   .hero-title { max-width: none; }
+}
+
+@media (max-width: 767px) {
+  .hero-portrait { max-width: 240px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

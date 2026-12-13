@@ -84,6 +84,7 @@ export default function Home() {
                 <h3>AI Leader</h3>
                 <p className="timeline-org">Grant Thornton Cyprus</p>
                 <p>Developed and leads Grant Thornton Cyprus&apos;s AI and Data Lab, building intelligent solutions, driving AI adoption across client organisations, and establishing the firm&apos;s capabilities in an entirely new practice area. Bridges the gap between technical possibility and real-world business value.</p>
+                <p className="timeline-more">Also founded and leads Grant Thornton Cyprus&apos;s internal AI development, helping the organisation adapt, build firmwide AI capability, and embed intelligent workflows across its teams.</p>
                 <div className="role-stack">
                   <div className="role-note">
                     <h4>EU AI Trainer · EULEP <span>(2024)</span></h4>
