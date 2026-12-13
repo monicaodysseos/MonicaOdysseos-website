@@ -1,156 +1,160 @@
-import React, { useEffect, useState } from 'react';
-import { useParams, Link, useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import ReactMarkdown from 'react-markdown';
+import { ArrowLeft } from 'lucide-react';
 import { articlesData } from './data/articles';
-import { ArrowLeft, Menu, X } from 'lucide-react';
+import { articleMarkdown, readingMinutes } from './readingTime';
+import avatarImg from './assets/profile-avatar.jpg';
+import SiteHeader from './components/SiteHeader';
+import SiteFooter from './components/SiteFooter';
 
-function ArticleView() {
-  const { slug } = useParams();
-  const navigate = useNavigate();
-  const [article, setArticle] = useState(null);
-  const [scrollProgress, setScrollProgress] = useState(0);
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+function stripNode(props) {
+  const next = { ...props };
+  delete next.node;
+  return next;
+}
 
-  const closeMenu = () => setIsMobileMenuOpen(false);
+function MarkdownH2(props) { return <h2 {...stripNode(props)} />; }
+function MarkdownH3(props) { return <h3 {...stripNode(props)} />; }
+function MarkdownH4(props) { return <h4 {...stripNode(props)} />; }
+function MarkdownP(props) {
+  const clean = stripNode(props);
+  const text = Array.isArray(clean.children)
+    ? clean.children.filter((child) => typeof child === 'string').join('')
+    : clean.children;
+  if (typeof text === 'string' && /^[\s_]+$/.test(text) && text.includes('_')) {
+    return <hr />;
+  }
+  return <p {...clean} />;
+}
+function MarkdownUl(props) { return <ul {...stripNode(props)} />; }
+function MarkdownOl(props) { return <ol {...stripNode(props)} />; }
+function MarkdownLi(props) { return <li {...stripNode(props)} />; }
+function MarkdownQuote(props) { return <blockquote {...stripNode(props)} />; }
 
-  // Lock body scroll when menu is open
-  useEffect(() => {
-    if (isMobileMenuOpen) {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = '';
+function MarkdownImg(props) {
+  const clean = stripNode(props);
+  return <img {...clean} alt={clean.alt || ''} loading="lazy" />;
+}
+
+function MarkdownLink(props) {
+  const clean = stripNode(props);
+  const href = clean.href || '';
+  const children = clean.children;
+  delete clean.children;
+  delete clean.href;
+
+  if (href.includes('/insights/ai-and-data-lab/')) {
+    const parts = href.split('/');
+    let slugPart = parts[parts.length - 1] === '' ? parts[parts.length - 2] : parts[parts.length - 1];
+    if (slugPart) {
+      slugPart = slugPart.toLowerCase();
+      const found = articlesData.find((item) => item.slug.toLowerCase() === slugPart);
+      if (found) {
+        return <Link to={`/articles/${found.slug}`} className="article-link">{children}</Link>;
+      }
     }
-    return () => { document.body.style.overflow = ''; };
-  }, [isMobileMenuOpen]);
-
-  useEffect(() => {
-    window.scrollTo(0, 0);
-    const found = articlesData.find(a => a.slug === slug);
-    if (!found) {
-      navigate('/articles');
-    } else {
-      setArticle(found);
-    }
-    
-    // Scroll progress bar listener
-    const handleScroll = () => {
-      const totalScroll = document.documentElement.scrollTop;
-      const windowHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
-      const scroll = `${totalScroll / windowHeight}`;
-      setScrollProgress(scroll * 100);
-    }
-    
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, [slug, navigate]);
-
-  if (!article) return null;
-
-  let cleanContent = article.content;
-  const navEndingIndex = cleanContent.indexOf('/insights/ai-and-data-lab/');
-  if (navEndingIndex !== -1) {
-     const nextDoubleNewline = cleanContent.indexOf('\n\n', navEndingIndex);
-     if (nextDoubleNewline !== -1) {
-        cleanContent = cleanContent.substring(nextDoubleNewline + 2).trim();
-     }
   }
 
-  cleanContent = cleanContent.replace(/\]\(\/(?!cdn-cgi)/g, '](https://www.grantthornton.com.cy/');
-  cleanContent = cleanContent.replace(/\]\(\/cdn-cgi/g, '](https://www.grantthornton.com.cy/cdn-cgi');
-
   return (
-    <>
-      <header className={`header ${isMobileMenuOpen ? 'menu-open' : ''}`}>
-        <div className="header-content relative-z">
-          <Link to="/" style={{ fontWeight: 600, fontSize: '1.2rem', letterSpacing: '-0.5px' }}>MO.</Link>
-          
-          {/* Desktop Nav */}
-          <nav className="nav-links desktop-nav">
-             <Link to="/articles" className="nav-link" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <ArrowLeft size={16} /> Back to Series
-             </Link>
-          </nav>
-
-          {/* Mobile Menu Toggle Button */}
-          <button 
-            className="mobile-menu-btn" 
-            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            aria-label="Toggle menu"
-          >
-            {isMobileMenuOpen ? <X size={28} /> : <Menu size={28} />}
-          </button>
-        </div>
-      </header>
-
-      {/* Mobile Fullscreen Overlay */}
-      <div className={`mobile-overlay ${isMobileMenuOpen ? 'open' : ''}`}>
-        <nav className="mobile-nav-links">
-          <a href="/#home" className="mobile-nav-link" onClick={closeMenu}>About</a>
-          <a href="/#experience" className="mobile-nav-link" onClick={closeMenu}>Experience</a>
-          <a href="/#media" className="mobile-nav-link" onClick={closeMenu}>Media</a>
-          <Link to="/articles" className="mobile-nav-link" onClick={closeMenu}>AI: What is it really?</Link>
-          <a href="/#contact" className="mobile-nav-link" onClick={closeMenu}>Contact</a>
-        </nav>
-      </div>
-
-      {/* Reading Progress Bar */}
-      <div className="progress-container">
-         <div className="progress-bar" style={{ width: `${scrollProgress}%` }}></div>
-      </div>
-
-      <main className="container" style={{ paddingTop: '100px', paddingBottom: '100px', minHeight: '100vh', maxWidth: '850px', margin: '0 auto' }}>
-          
-          <div className="art-hero animate-fade-up">
-            <h1 className="art-title">{article.title}</h1>
-            <div className="art-excerpt">{article.excerpt}</div>
-            
-            <div className="art-byline">
-               <img src="https://media.licdn.com/dms/image/v2/D4D03AQE6k_vY8I610g/profile-displayphoto-shrink_800_800/profile-displayphoto-shrink_800_800/0/1714574971488?e=1738195200&v=beta&t=H3Hl3wXw27Z0D_s_E_I24o28IqWw0T0aG_HwZ_Z199c" alt="Monica Odysseos" onError={(e) => { e.target.src = 'https://ui-avatars.com/api/?name=Monica+Odysseos&background=fff&color=1a1a1a&size=200'; }} />
-               <div className="art-byline-text">
-                  <div className="art-author">Monica Odysseos</div>
-                  <div className="art-meta">AI & Data Lab Leader · 5 min read</div>
-               </div>
-            </div>
-          </div>
-
-          <div className="article-content animate-fade-up" style={{ animationDelay: '0.2s' }}>
-             <ReactMarkdown 
-                components={{
-                  h2: ({node, ...props}) => <h2 style={{ marginTop: '64px', marginBottom: '24px', fontSize: '2rem', letterSpacing: '-0.02em', color: 'var(--text-primary)' }} {...props} />,
-                  h3: ({node, ...props}) => <h3 style={{ marginTop: '48px', marginBottom: '16px', fontSize: '1.5rem', color: 'var(--text-primary)' }} {...props} />,
-                  h4: ({node, ...props}) => <h4 style={{ marginTop: '40px', marginBottom: '16px', fontSize: '1.25rem' }} {...props} />,
-                  p: ({node, ...props}) => <p style={{ marginBottom: '24px', color: '#2b2a29' }} {...props} />,
-                  ul: ({node, ...props}) => <ul style={{ marginBottom: '32px', paddingLeft: '24px', listStyleType: 'disc' }} {...props} />,
-                  li: ({node, ...props}) => <li style={{ marginBottom: '12px' }} {...props} />,
-                  a: ({node, ...props}) => {
-                    let href = props.href || "";
-                    // Catch links pointing to the article series
-                    if (href.includes('/insights/ai-and-data-lab/')) {
-                      const parts = href.split('/');
-                      let slugPart = parts[parts.length - 1] === "" ? parts[parts.length - 2] : parts[parts.length - 1];
-                      if (slugPart) {
-                        slugPart = slugPart.toLowerCase();
-                        const found = articlesData.find(a => a.slug.toLowerCase() === slugPart);
-                        if (found) {
-                          // Route internally!
-                          return <Link to={`/articles/${found.slug}`} style={{ color: 'var(--accent)', textDecoration: 'underline', fontWeight: 500 }}>{props.children}</Link>;
-                        }
-                      }
-                    }
-                    return <a style={{ color: 'var(--accent)', textDecoration: 'underline', fontWeight: 500 }} target="_blank" rel="noreferrer" {...props} />;
-                  }
-                }}
-             >
-                {cleanContent}
-             </ReactMarkdown>
-          </div>
-      </main>
-
-      <footer style={{ borderTop: '1px solid var(--border)', padding: '48px 24px', textAlign: 'center', color: 'var(--text-secondary)', fontSize: '0.9rem', backgroundColor: '#faf9f6' }}>
-        <p>&copy; {new Date().getFullYear()} Monica Odysseos. All rights reserved.</p>
-      </footer>
-    </>
+    <a {...clean} href={href} className="article-link" target="_blank" rel="noreferrer">
+      {children}
+      <span className="sr-only"> (opens in a new tab)</span>
+    </a>
   );
 }
 
-export default ArticleView;
+const markdownComponents = {
+  h2: MarkdownH2,
+  h3: MarkdownH3,
+  h4: MarkdownH4,
+  p: MarkdownP,
+  ul: MarkdownUl,
+  ol: MarkdownOl,
+  li: MarkdownLi,
+  blockquote: MarkdownQuote,
+  img: MarkdownImg,
+  a: MarkdownLink,
+};
+
+export default function ArticleView() {
+  const { slug } = useParams();
+  const navigate = useNavigate();
+  const article = articlesData.find((item) => item.slug === slug) ?? null;
+  const [scrollProgress, setScrollProgress] = useState(0);
+
+  useEffect(() => {
+    if (!article) {
+      navigate('/articles', { replace: true });
+    }
+  }, [article, navigate]);
+
+  useEffect(() => {
+    if (!article) return undefined;
+    document.title = `${article.title} | Monica Odysseos`;
+    return undefined;
+  }, [article]);
+
+  useEffect(() => {
+    let frame = 0;
+    const onScroll = () => {
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        const scrollHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+        const next = scrollHeight > 0
+          ? (document.documentElement.scrollTop / scrollHeight) * 100
+          : 0;
+        setScrollProgress(Math.min(100, Math.max(0, next)));
+      });
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (frame) cancelAnimationFrame(frame);
+    };
+  }, []);
+
+  if (!article) return null;
+
+  const minutes = readingMinutes(article);
+  const cleanContent = articleMarkdown(article.content);
+
+  return (
+    <>
+      <SiteHeader />
+      <div
+        className="progress-container"
+        role="progressbar"
+        aria-label="Reading progress"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={Math.round(scrollProgress)}
+      >
+        <div className="progress-bar" style={{ width: `${scrollProgress}%` }} />
+      </div>
+      <main id="main" className="article-shell" tabIndex={-1}>
+        <article className="reading-panel">
+          <Link to="/articles" className="back-link">
+            <ArrowLeft size={16} aria-hidden="true" /> Back to series
+          </Link>
+          <header className="art-hero">
+            <h1 className="art-title">{article.title}</h1>
+            <p className="art-excerpt">{article.excerpt}</p>
+            <div className="art-byline">
+              <img src={avatarImg} width="256" height="256" alt="Monica Odysseos" />
+              <div>
+                <div className="art-author">Monica Odysseos</div>
+                <div className="art-meta">Labs Leader at Grant Thornton Cyprus · {minutes} min read</div>
+              </div>
+            </div>
+          </header>
+          <div className="article-content">
+            <ReactMarkdown components={markdownComponents}>{cleanContent}</ReactMarkdown>
+          </div>
+        </article>
+      </main>
+      <SiteFooter />
+    </>
+  );
+}
