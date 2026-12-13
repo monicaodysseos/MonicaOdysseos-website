@@ -145,7 +145,7 @@ export default function ArticleView() {
               <img src={avatarImg} width="256" height="256" alt="Monica Odysseos" />
               <div>
                 <div className="art-author">Monica Odysseos</div>
-                <div className="art-meta">Labs Leader at Grant Thornton Cyprus · {minutes} min read</div>
+                <div className="art-meta">AI Leader at Grant Thornton Cyprus · {minutes} min read</div>
               </div>
             </div>
           </header>

@@ -81,7 +81,7 @@ export default function Home() {
               <article className="timeline-item">
                 <div className="timeline-dot" />
                 <p className="timeline-date">Mar 2024 – Present</p>
-                <h3>Labs Leader</h3>
+                <h3>AI Leader</h3>
                 <p className="timeline-org">Grant Thornton Cyprus</p>
                 <p>Developed and leads Grant Thornton Cyprus&apos;s AI and Data Lab, building intelligent solutions, driving AI adoption across client organisations, and establishing the firm&apos;s capabilities in an entirely new practice area. Bridges the gap between technical possibility and real-world business value.</p>
                 <div className="role-stack">
